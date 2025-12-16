@@ -1,54 +1,30 @@
-<script>
-	import database from '$lib/database.js';
-	import PropertyCard from '$lib/components/PropertyCard.svelte';
-	import IntersectionObserver from '$lib/components/IntersectionObserver.svelte';
-	import LastUpdated from '../lib/components/LastUpdated.svelte';
+<h1>Sorry :(</h1>
 
-	let searchResults = [];
-	let searchAddress = '';
-	let searched = false;
-	let error;
-
-	const propertySearch = async (address) => {
-		searchResults = await database.getAccountId(address);
-		error = searchResults.error;
-		searched = true;
-	};
-</script>
-
-<h2>Please read the <a href="/about">FAQ page</a> to understand how this report works</h2>
-
-<h1>Get Your Property Tax Report</h1>
-<LastUpdated />
-<form on:submit|preventDefault={() => propertySearch(searchAddress)}>
-	<input type="textbox" placeholder="Enter Property Address" bind:value={searchAddress} />
-	<button type="submit">Search</button>
-</form>
-<br />
-{#if error}
-	<div class="error">
-		Please check your search request. Ensure it starts with the street number and ends with the
-		street address only
-	</div>
-{:else if searched && searchResults.length === 0}
-	<div class="error">No properties found with that address in Harris County, TX</div>
-{:else}
-	{#each searchResults as property (property.account)}
-		<IntersectionObserver let:intersecting bottom={-50}>
-			<PropertyCard {property} animate={intersecting} />
-		</IntersectionObserver>
-	{/each}
-{/if}
+<div class="message">
+	<p>
+		Apologies everyone, but I'm not able to keep this site running for 2026. HCAD data formats have changed and some other technical details that will require a complete rewrite. I just don't have the time to keep up with it right now.
+	</p>
+</div>
 
 <style lang="scss">
-	h1:before {
-		content: 'STEP 1 of 2';
-		font-weight: bold;
-		font-size: 0.8em;
-		opacity: 0.4;
+	h1 {
+		font-weight: lighter;
+		color: var(--primary-color);
+		margin-bottom: 1.5rem;
 	}
 
-	h1:after {
-		font-size: 0.5em;
+	.message {
+		background-color: rgba(255, 255, 255, 0.05);
+		border: 1px solid var(--primary-color);
+		border-radius: var(--border-radius);
+		padding: 2rem;
+		margin-top: 2rem;
+	}
+
+	.message p {
+		font-size: 1.5rem;
+		line-height: 1.6;
+		color: var(--secondary-color);
+		margin: 0;
 	}
 </style>
