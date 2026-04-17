@@ -2,6 +2,7 @@ import { variables } from '$lib/variables';
 import img2base from '$lib/imageToBase64';
 
 export default async function createReport(subjectProperty, comps, action = 'open') {
+  try {
 	const compCount = comps.length;
 	let compAvgSqFtPrice;
 
@@ -121,7 +122,12 @@ export default async function createReport(subjectProperty, comps, action = 'ope
 	});
 
 	mapURL += '&key=' + variables.googleKey;
-	const mapImage = await img2base(mapURL);
+	let mapImage;
+	try {
+		mapImage = await img2base(mapURL);
+	} catch (e) {
+		mapImage = null;
+	}
 
 	const docDefinition = {
 		info: {
@@ -302,6 +308,7 @@ export default async function createReport(subjectProperty, comps, action = 'ope
 				}
 			},
 			/************ PAGE 4 - Google Map ***************/
+			...(mapImage ? [
 			{
 				text: 'Map View',
 				fontSize: 20,
@@ -311,6 +318,7 @@ export default async function createReport(subjectProperty, comps, action = 'ope
 				pageBreak: 'before'
 			},
 			{ image: mapImage, width: 765 }
+			] : [])
 			/************ STYLES ***************/
 		],
 		styles: {
@@ -336,13 +344,16 @@ export default async function createReport(subjectProperty, comps, action = 'ope
 
 	switch (action) {
 		case 'open':
-			pdfMake.createPdf(docDefinition).open();
+			window.pdfMake.createPdf(docDefinition).open();
 			break;
 		case 'download':
-			pdfMake.createPdf(docDefinition).download();
+			window.pdfMake.createPdf(docDefinition).download();
 			break;
 		default:
-			pdfMake.createPdf(docDefinition).open();
+			window.pdfMake.createPdf(docDefinition).open();
 			break;
 	}
+  } catch (e) {
+	console.error('Report generation failed:', e);
+  }
 }
